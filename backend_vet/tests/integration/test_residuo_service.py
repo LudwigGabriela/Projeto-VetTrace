@@ -212,3 +212,44 @@ def test_obter_peso_total():
     resultado = residuo_service.service_obter_peso_total()
 
     assert float(resultado) == 25.50
+
+
+def test_obter_peso_total_mes():
+    peso_anterior = residuo_service.service_obter_peso_total_mes(
+        11,
+        2026
+    )
+
+    dados1 = dados_residuo("TESTE_INTEGRACAO_PESO_MENSAL_1")
+    dados2 = dados_residuo("TESTE_INTEGRACAO_PESO_MENSAL_2")
+
+    dados1["quantidade"] = 10.00
+    dados2["quantidade"] = 15.50
+
+    residuo_service.service_criar_residuo(dados1, None)
+    residuo_service.service_criar_residuo(dados2, None)
+
+    peso_final = residuo_service.service_obter_peso_total_mes(
+        11,
+        2026
+    )
+
+    assert float(peso_final - peso_anterior) == 25.50
+
+
+def test_editar_residuo_inexistente():
+    dados = dados_residuo("TESTE_INTEGRACAO_EDICAO_INEXISTENTE")
+
+    resultado = residuo_service.service_editar_residuo(
+        -1,
+        dados
+    )
+
+    assert resultado is False
+
+
+def test_excluir_residuo_inexistente():
+    resultado = residuo_service.service_excluir_residuo(-1)
+
+    assert resultado is False
+

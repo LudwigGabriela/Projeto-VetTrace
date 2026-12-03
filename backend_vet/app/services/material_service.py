@@ -5,115 +5,116 @@ def service_criar_material(dados, usuario_id):
     conn = get_db_connection()
     cur = conn.cursor()
 
-    cur.execute("""
-        INSERT INTO kits (
-            nome,
-            descricao,
-            tipo
-        )
-        VALUES (%s, %s, %s)
-        RETURNING id
-    """, (
-        dados["nome"],
-        dados["descricao"],
-        dados["tipo"],
-    ))
+    try:
+        cur.execute("""
+            INSERT INTO kits (
+                nome,
+                descricao,
+                tipo
+            )
+            VALUES (%s, %s, %s)
+            RETURNING id
+        """, (
+            dados["nome"],
+            dados["descricao"],
+            dados["tipo"],
+        ))
 
-    material_id = cur.fetchone()[0]
+        resultado = cur.fetchone()
+        material_id = resultado["id"]
 
-    conn.commit()
+        conn.commit()
+        return material_id
 
-    cur.close()
-    conn.close()
-
-    return material_id
+    finally:
+        cur.close()
+        conn.close()
 
 
 def service_obter_materiais():
     conn = get_db_connection()
     cur = conn.cursor()
 
-    cur.execute("""
-        SELECT
-            r.id,
-            r.nome,
-            r.descricao,
-            r.tipo,
-            r.ativo
-        FROM kits r
-        ORDER BY r.id DESC
-    """)
+    try:
+        cur.execute("""
+            SELECT
+                r.id,
+                r.nome,
+                r.descricao,
+                r.tipo,
+                r.ativo
+            FROM kits r
+            ORDER BY r.id DESC
+        """)
 
-    resultados = cur.fetchall()
+        resultados = cur.fetchall()
 
-    materiais = [
-        {
-            "id": material[0],
-            "nome": material[1],
-            "descricao": material[2],
-            "tipo": material[3],
-            "ativo": material[4]
-        }
-        for material in resultados
-    ]
+        materiais = [
+            {
+                "id": material["id"],
+                "nome": material["nome"],
+                "descricao": material["descricao"],
+                "tipo": material["tipo"],
+                "ativo": material["ativo"]
+            }
+            for material in resultados
+        ]
 
-    cur.close()
-    conn.close()
+        return materiais
 
-    return materiais
-
+    finally:
+        cur.close()
+        conn.close()
 
 
 def service_editar_material(material_id, dados):
     conn = get_db_connection()
     cur = conn.cursor()
 
-    cur.execute("""
-        UPDATE kits
-        SET
-            nome = %s,
-            descricao = %s,
-            tipo = %s,
-            ativo = %s
-        WHERE id = %s
-    """, (
-        dados["nome"],
-        dados["descricao"],
-        dados["tipo"],
-        dados["ativo"],
-        material_id
-    ))
+    try:
+        cur.execute("""
+            UPDATE kits
+            SET
+                nome = %s,
+                descricao = %s,
+                tipo = %s,
+                ativo = %s
+            WHERE id = %s
+        """, (
+            dados["nome"],
+            dados["descricao"],
+            dados["tipo"],
+            dados["ativo"],
+            material_id
+        ))
 
-    if cur.rowcount == 0:
+        if cur.rowcount == 0:
+            return False
+
+        conn.commit()
+        return True
+
+    finally:
         cur.close()
         conn.close()
-        return False
-
-    conn.commit()
-
-    cur.close()
-    conn.close()
-
-    return True
 
 
 def service_excluir_material(material_id):
     conn = get_db_connection()
     cur = conn.cursor()
 
-    cur.execute("""
-        DELETE FROM kits
-        WHERE id = %s
-    """, (material_id,))
+    try:
+        cur.execute("""
+            DELETE FROM kits
+            WHERE id = %s
+        """, (material_id,))
 
-    if cur.rowcount == 0:
+        if cur.rowcount == 0:
+            return False
+
+        conn.commit()
+        return True
+
+    finally:
         cur.close()
         conn.close()
-        return False
-
-    conn.commit()
-
-    cur.close()
-    conn.close()
-
-    return True

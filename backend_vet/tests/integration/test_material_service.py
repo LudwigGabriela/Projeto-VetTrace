@@ -1,6 +1,6 @@
 
 import os
-
+from psycopg2.extras import RealDictCursor
 import psycopg2
 import pytest
 
@@ -8,7 +8,10 @@ from app.services import material_service
 
 
 def conectar_banco_teste():
-    return psycopg2.connect(os.environ["TEST_DATABASE_URL"])
+    return psycopg2.connect(
+        os.environ["TEST_DATABASE_URL"],
+        cursor_factory=RealDictCursor
+    )
 
 
 @pytest.fixture
@@ -72,10 +75,10 @@ def test_criar_material_no_banco(ambiente_material):
     conn.close()
 
     assert material is not None
-    assert material[0] == dados["nome"]
-    assert material[1] == dados["descricao"]
-    assert material[2] == dados["tipo"]
-    assert material[3] is True
+    assert material["nome"] == dados["nome"]
+    assert material["descricao"] == dados["descricao"]
+    assert material["tipo"] == dados["tipo"]
+    assert material["ativo"] is True
 
 
 def test_listar_materiais_do_banco(ambiente_material):
@@ -117,7 +120,7 @@ def test_editar_material_no_banco(ambiente_material):
         "cirurgico"
     ))
 
-    material_id = cur.fetchone()[0]
+    material_id = cur.fetchone()["id"]
 
     conn.commit()
     cur.close()
@@ -147,10 +150,10 @@ def test_editar_material_no_banco(ambiente_material):
     conn.close()
 
     assert sucesso is True
-    assert material[0] == "TESTE_INTEGRACAO_MATERIAL_EDITADO"
-    assert material[1] == "Descrição atualizada"
-    assert material[2] == "esterilizacao"
-    assert material[3] is False
+    assert material["nome"] == "TESTE_INTEGRACAO_MATERIAL_EDITADO"
+    assert material["descricao"] == "Descrição atualizada"
+    assert material["tipo"] == "esterilizacao"
+    assert material["ativo"] is False   
 
 
 def test_editar_material_inexistente(ambiente_material):
@@ -181,7 +184,7 @@ def test_excluir_material_do_banco(ambiente_material):
         "cirurgico"
     ))
 
-    material_id = cur.fetchone()[0]
+    material_id = cur.fetchone()["id"]
 
     conn.commit()
     cur.close()

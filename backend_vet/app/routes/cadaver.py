@@ -10,15 +10,7 @@ from ..services.cadaver_service import (
 
 cadaver_bp = Blueprint("cadaver", __name__)
 
-
-
-
-@cadaver_bp.route("/cadaver", methods=["POST"])
-@jwt_required()
-def criar_cadaver():
-
-    dados = request.json or {}
-    
+def validar_campos_obrigatorios(dados):
     campos_obrigatorios = [
         "especie",
         "data_entrada",
@@ -30,6 +22,19 @@ def criar_cadaver():
         for campo in campos_obrigatorios
         if not dados.get(campo)
     ]
+
+    return campos_ausentes
+
+
+
+
+@cadaver_bp.route("/cadaver", methods=["POST"])
+@jwt_required()
+def criar_cadaver():
+
+    dados = request.json or {}
+
+    campos_ausentes = validar_campos_obrigatorios(dados)
 
     if campos_ausentes:
         return jsonify({
@@ -46,7 +51,6 @@ def criar_cadaver():
         "message": "Cadáver cadastrado com sucesso",
         "id": cadaver_id
     }), 201
-
 
 
 
